@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Storyboard Reel | Mar Aguilar Serrats | MAGU</title>
+    <meta name="description" content="The updated storyboard reel by Mar Aguilar Serrats (MAGU), shown frame by frame so you can move through the images at your own pace.">
+    <meta property="og:title" content="Storyboard Reel | Mar Aguilar Serrats | MAGU">
+    <meta property="og:description" content="The updated storyboard reel by Mar Aguilar Serrats (MAGU), shown frame by frame so you can move through the images at your own pace.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Storyboard Reel | Mar Aguilar Serrats | MAGU">
+    <meta name="twitter:description" content="The updated storyboard reel by Mar Aguilar Serrats (MAGU), shown frame by frame so you can move through the images at your own pace.">
+    <link rel="icon" href="images/favicon.png" type="image/png">
+    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+    <link rel="stylesheet" href="css/fonts.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preload" href="images/Home/magu.webp" as="image" type="image/webp">
+    <script>
+      /* Show the logo overlay before the first paint, only on the first
+         page of a visit. Keep in sync with js/loader.js. */
+      (function () {
+        try {
+          var html = document.documentElement;
+          html.classList.add("js");
+          var q = location.search;
+          if (/(?:\?|&)loader=0(?:&|$)/.test(q)) return;
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          var freeze = /(?:\?|&)freeze=([0-9]*\.?[0-9]+)(?:&|$)/.exec(q);
+          if (freeze) {
+            html.classList.add("is-loading");
+            html.setAttribute("data-freeze", freeze[1]);
+            html.style.setProperty("--freeze", "-" + freeze[1] + "s");
+            return;
+          }
+          var force = /(?:\?|&)loader=1(?:&|$)/.test(q);
+          if (!force && sessionStorage.getItem("magu-loader") === "1") return;
+          html.classList.add("is-loading");
+        } catch (e) {}
+      })();
+    </script>
+    <script src="js/loader.js" defer></script>
+</head>
+<body data-page="reel">
+    <div id="loader" class="loader" aria-hidden="true">
+        <picture>
+            <source type="image/webp" srcset="images/Home/magu.webp">
+            <img class="loader-mark" src="images/Home/magu.png" alt="" width="300" height="155">
+        </picture>
+    </div>
+
+    <div id="navbar"></div>
+
+    <section class="page-hero page-hero--compact" id="main">
+        <span class="hero-label" data-i18n="reel.label">Storyboard</span>
+        <h1 data-i18n="reel.h1">Storyboard Reel</h1>
+        <p data-i18n="reel.lead">The updated storyboard reel, frame by frame. Move through it at your own pace.</p>
+    </section>
+
+    <section class="section--bottom reel-section">
+        <div class="wrap--wide">
+            <a href="storyboard.html" class="reel-back"><span aria-hidden="true">&larr;</span> <span data-i18n="reel.back">Back to Storyboard</span></a>
+
+            <div class="reel" id="reel">
+                <aside class="reel-ref" aria-labelledby="reel-ref-title">
+                    <h2 class="reel-ref-title" id="reel-ref-title" data-i18n="reel.ref">REF</h2>
+                    <div class="reel-ref-player">
+                        <video id="reel-video" controls playsinline preload="none" poster="images/posters/reel-reference.jpg" width="1920" height="1080" data-i18n-aria="reel.refLabel" aria-label="Reference video"></video>
+                    </div>
+                    <p class="reel-ref-note" id="reel-video-note" data-i18n="reel.refSoon">Reference video coming soon.</p>
+                </aside>
+
+                <div class="reel-viewer" role="group" aria-roledescription="carousel" data-i18n-aria="reel.viewer" aria-label="Storyboard reel viewer">
+                    <div class="reel-stage" id="reel-stage">
+                        <img id="reel-image" src="images/Storyboard/reel/frame-01.webp" alt="Frame 1 (placeholder)" width="1600" height="1000" decoding="async" draggable="false">
+                    </div>
+                    <div class="reel-bar">
+                        <p class="reel-caption" id="reel-caption">Frame 1 (placeholder)</p>
+                        <span class="reel-counter" id="reel-counter" role="status" aria-live="polite" aria-atomic="true">1 / 12</span>
+                        <div class="reel-controls">
+                            <button type="button" class="reel-btn" id="reel-prev" data-i18n-aria="reel.prev" aria-label="Previous frame">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-8 7 8 7"/></svg>
+                            </button>
+                            <button type="button" class="reel-btn" id="reel-next" data-i18n-aria="reel.next" aria-label="Next frame">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l8 7-8 7"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="reel-hint" data-i18n="reel.hint">Use the arrow buttons, the ← → keys, or swipe.</p>
+                </div>
+
+                <nav class="reel-thumbs" data-i18n-aria="reel.thumbs" aria-label="Reel frames">
+                    <ol class="reel-thumb-list" id="reel-thumbs"></ol>
+                </nav>
+            </div>
+        </div>
+    </section>
+    <div id="footer"></div>
+
+    <script src="js/reel-data.js" defer></script>
+    <script src="js/i18n.js" defer></script>
+    <script src="js/components.js" defer></script>
+    <script src="js/ui.js" defer></script>
+    <script src="js/reel.js" defer></script>
+</body>
+</html>
