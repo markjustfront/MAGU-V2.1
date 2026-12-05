@@ -1649,3 +1649,211 @@ html[data-freeze].is-loading .loader-mark {
     animation-delay: var(--freeze, 0s);
     animation-play-state: paused !important;
 }
+
+/* Storyboard page: featured Reel card in the centre */
+.project-grid--reel {
+    grid-template-columns: 1fr 1.4fr 1fr;
+    align-items: center;
+}
+
+.project-card--featured {
+    border-color: rgba(246, 194, 92, 0.55);
+    box-shadow: 0 0 0 2px rgba(246, 194, 92, 0.55), var(--shadow-hover);
+}
+
+.project-card--featured .card-body { padding: 34px 32px 38px; }
+.project-card--featured h3 { font-size: 2.1rem; letter-spacing: -0.04em; }
+.project-card--featured p { font-size: 1.05rem; }
+
+@media (max-width: 900px) {
+    .project-grid--reel { grid-template-columns: 1fr; }
+    .project-card--featured { order: -1; }
+}
+
+/* Storyboard Reel page */
+.page-hero--compact {
+    min-height: 0;
+    padding: 150px 28px 64px;
+}
+
+.reel-section { padding-top: 40px; }
+
+.reel-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 24px;
+    color: var(--muted);
+    font-size: 0.92rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+.reel-back:hover { color: var(--blue-dark); }
+
+.reel {
+    display: grid;
+    grid-template-columns: minmax(200px, 1fr) minmax(0, 2.6fr) 148px;
+    gap: 28px;
+    align-items: stretch;
+}
+
+/* Left: reference video, aligned to the bottom like the sketch */
+.reel-ref {
+    align-self: end;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.reel-ref-title {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--blue);
+}
+.reel-ref-player {
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+}
+.reel-ref-player video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+    background: #000;
+}
+.reel-ref-note { font-size: 0.85rem; color: var(--muted); }
+
+/* Centre: image viewer, same card look as the project cards */
+.reel-viewer {
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    min-width: 0;
+}
+.reel-stage {
+    aspect-ratio: 16 / 10;
+    background: var(--paper-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.reel-stage img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+.reel-bar {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    border-top: 1px solid var(--line);
+}
+.reel-caption {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    min-width: 0;
+}
+.reel-counter {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.reel-controls { display: flex; gap: 8px; }
+.reel-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.25s var(--ease), color 0.25s var(--ease), transform 0.25s var(--ease);
+}
+.reel-btn:hover { background: var(--blue); color: var(--white); }
+.reel-btn:active { transform: scale(0.94); }
+.reel-hint {
+    padding: 0 20px 16px;
+    font-size: 0.82rem;
+    color: var(--muted);
+}
+
+/* Right: thumbnail column, as tall as the viewer, scrolls on its own */
+.reel-thumbs {
+    position: relative;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    /* The column never makes the row taller than the viewer. */
+    contain: size;
+}
+.reel-thumb-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 4px;
+}
+.reel-thumb {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    background: var(--paper-2);
+    overflow: hidden;
+    opacity: 0.72;
+    transition: opacity 0.25s var(--ease), border-color 0.25s var(--ease), transform 0.25s var(--ease);
+}
+.reel-thumb img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+}
+.reel-thumb:hover { opacity: 1; }
+.reel-thumb.is-active {
+    opacity: 1;
+    border-color: var(--gold-deep);
+    box-shadow: 0 0 0 2px rgba(246, 194, 92, 0.45);
+}
+
+@media (max-width: 1100px) {
+    .reel { grid-template-columns: minmax(0, 1fr) 128px; }
+    .reel-ref { grid-column: 1 / -1; grid-row: 2; align-self: start; max-width: 420px; }
+}
+
+@media (max-width: 700px) {
+    .page-hero--compact { padding: 130px 20px 48px; }
+    .reel { grid-template-columns: 1fr; gap: 18px; }
+    .reel-viewer { order: 1; }
+    .reel-thumbs {
+        order: 2;
+        contain: none;
+        overflow-y: hidden;
+        overflow-x: auto;
+    }
+    .reel-thumb-list { flex-direction: row; }
+    .reel-thumb { width: 112px; flex: 0 0 auto; }
+    .reel-ref { order: 3; grid-column: auto; grid-row: auto; max-width: none; }
+    .reel-bar { grid-template-columns: 1fr auto; padding: 14px 16px; }
+    .reel-caption { grid-column: 1 / -1; }
+    .reel-hint { padding: 0 16px 14px; }
+}

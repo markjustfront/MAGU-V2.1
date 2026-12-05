@@ -33,6 +33,7 @@ The website highlights animation projects, storytelling work, storyboards, conce
 - Storyboard portfolio
 - Visual storytelling projects
 - Sequential art showcase
+- Storyboard Reel page (`storyboard-reel.html`): frame-by-frame viewer with prev/next buttons, ← → keys, swipe and thumbnails. To update it, drop images in `images/Storyboard/reel/` and edit the list at the top of `js/reel-data.js`
 
 ### Art Portfolio
 - Character design
