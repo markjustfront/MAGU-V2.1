@@ -8,13 +8,10 @@
 
     const img = document.getElementById("reel-image");
     const stage = document.getElementById("reel-stage");
-    const caption = document.getElementById("reel-caption");
     const counter = document.getElementById("reel-counter");
     const prevBtn = document.getElementById("reel-prev");
     const nextBtn = document.getElementById("reel-next");
     const thumbsList = document.getElementById("reel-thumbs");
-    const video = document.getElementById("reel-video");
-    const videoNote = document.getElementById("reel-video-note");
 
     let index = 0;
     const thumbBtns = [];
@@ -23,6 +20,12 @@
     function t(key, fallback) {
         const v = window.MAGU && MAGU.t ? MAGU.t(key) : "";
         return v || fallback;
+    }
+
+    function frameAlt(i) {
+        const f = frames[i];
+        if (f && f.alt) return f.alt;
+        return t("reel.frameAlt", "Storyboard frame {n}").replace("{n}", String(i + 1));
     }
 
     function preload(i) {
@@ -61,18 +64,13 @@
         thumbBtns.forEach((btn, i) => {
             btn.setAttribute("aria-label", t("reel.goto", "Go to frame {n}").replace("{n}", i + 1));
         });
-        refreshVideoNote();
-    }
-
-    function refreshVideoNote() {
-        if (videoNote) videoNote.hidden = !!(data.video && data.video.src);
+        if (img) img.alt = frameAlt(index);
     }
 
     function show() {
         const f = frames[index];
         img.src = f.src;
-        img.alt = f.caption || "";
-        caption.textContent = f.caption || "";
+        img.alt = frameAlt(index);
         counter.textContent = (index + 1) + " / " + frames.length;
         thumbBtns.forEach((btn, i) => {
             const active = i === index;
@@ -117,7 +115,7 @@
         if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
         if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
         const el = e.target;
-        if (el && el.closest && el.closest("video, input, textarea, select, [contenteditable]")) return;
+        if (el && el.closest && el.closest("input, textarea, select, [contenteditable]")) return;
         const menu = document.getElementById("navMenu");
         if (menu && menu.classList.contains("is-open")) return;
         e.preventDefault();
@@ -140,17 +138,6 @@
         const dy = t0.clientY - sy;
         if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) go(index + (dx < 0 ? 1 : -1));
     }, { passive: true });
-
-    /* Reference video: only attach a source when one is configured. */
-    if (video && data.video) {
-        if (data.video.poster) video.poster = data.video.poster;
-        if (data.video.src) {
-            const source = document.createElement("source");
-            source.src = data.video.src;
-            video.appendChild(source);
-            video.load();
-        }
-    }
 
     buildThumbs();
     labels();

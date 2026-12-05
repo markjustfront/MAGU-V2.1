@@ -1692,42 +1692,14 @@ html[data-freeze].is-loading .loader-mark {
 
 .reel {
     display: grid;
-    grid-template-columns: minmax(200px, 1fr) minmax(0, 2.6fr) 148px;
+    grid-template-columns: minmax(0, 1fr) 148px;
     gap: 28px;
     align-items: stretch;
+    max-width: 1100px;
+    margin-inline: auto;
 }
 
-/* Left: reference video, aligned to the bottom like the sketch */
-.reel-ref {
-    align-self: end;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-.reel-ref-title {
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--blue);
-}
-.reel-ref-player {
-    aspect-ratio: 16 / 9;
-    background: #000;
-    border-radius: var(--radius-sm);
-    overflow: hidden;
-    box-shadow: var(--shadow);
-}
-.reel-ref-player video {
-    width: 100%;
-    height: 100%;
-    display: block;
-    object-fit: contain;
-    background: #000;
-}
-.reel-ref-note { font-size: 0.85rem; color: var(--muted); }
-
-/* Centre: image viewer, same card look as the project cards */
+/* Image viewer, same card look as the project cards */
 .reel-viewer {
     background: var(--white);
     border-radius: var(--radius);
@@ -1753,18 +1725,12 @@ html[data-freeze].is-loading .loader-mark {
     display: block;
 }
 .reel-bar {
-    display: grid;
-    grid-template-columns: 1fr auto auto;
+    display: flex;
+    justify-content: flex-end;
     align-items: center;
     gap: 16px;
     padding: 16px 20px;
     border-top: 1px solid var(--line);
-}
-.reel-caption {
-    font-size: 1rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    min-width: 0;
 }
 .reel-counter {
     font-size: 0.9rem;
@@ -1837,12 +1803,11 @@ html[data-freeze].is-loading .loader-mark {
 
 @media (max-width: 1100px) {
     .reel { grid-template-columns: minmax(0, 1fr) 128px; }
-    .reel-ref { grid-column: 1 / -1; grid-row: 2; align-self: start; max-width: 420px; }
 }
 
 @media (max-width: 700px) {
     .page-hero--compact { padding: 130px 20px 48px; }
-    .reel { grid-template-columns: 1fr; gap: 18px; }
+    .reel { grid-template-columns: 1fr; gap: 18px; max-width: none; }
     .reel-viewer { order: 1; }
     .reel-thumbs {
         order: 2;
@@ -1852,8 +1817,6 @@ html[data-freeze].is-loading .loader-mark {
     }
     .reel-thumb-list { flex-direction: row; }
     .reel-thumb { width: 112px; flex: 0 0 auto; }
-    .reel-ref { order: 3; grid-column: auto; grid-row: auto; max-width: none; }
-    .reel-bar { grid-template-columns: 1fr auto; padding: 14px 16px; }
-    .reel-caption { grid-column: 1 / -1; }
+    .reel-bar { padding: 14px 16px; }
     .reel-hint { padding: 0 16px 14px; }
 }
