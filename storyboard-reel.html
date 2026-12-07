@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Storyboard Reel | Mar Aguilar Serrats | MAGU</title>
+    <meta name="description" content="Storyboard boards and works in progress">
+    <meta property="og:title" content="Storyboard Reel | Mar Aguilar Serrats | MAGU">
+    <meta property="og:description" content="Storyboard boards and works in progress">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="images/Storyboard/reel/reel-teaser-1600.jpg">
+    <meta property="og:image:width" content="1600">
+    <meta property="og:image:height" content="900">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="images/Storyboard/reel/reel-teaser-1600.jpg">
+    <meta name="twitter:title" content="Storyboard Reel | Mar Aguilar Serrats | MAGU">
+    <meta name="twitter:description" content="Storyboard boards and works in progress">
+    <link rel="icon" href="images/favicon.png" type="image/png">
+    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+    <link rel="stylesheet" href="css/fonts.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preload" href="images/Home/magu.webp" as="image" type="image/webp">
+    <script>
+      /* Show the logo overlay before the first paint, only on the first
+         page of a visit. Keep in sync with js/loader.js. */
+      (function () {
+        try {
+          var html = document.documentElement;
+          html.classList.add("js");
+          var q = location.search;
+          if (/(?:\?|&)loader=0(?:&|$)/.test(q)) return;
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          var freeze = /(?:\?|&)freeze=([0-9]*\.?[0-9]+)(?:&|$)/.exec(q);
+          if (freeze) {
+            html.classList.add("is-loading");
+            html.setAttribute("data-freeze", freeze[1]);
+            html.style.setProperty("--freeze", "-" + freeze[1] + "s");
+            return;
+          }
+          var force = /(?:\?|&)loader=1(?:&|$)/.test(q);
+          if (!force && sessionStorage.getItem("magu-loader") === "1") return;
+          html.classList.add("is-loading");
+        } catch (e) {}
+      })();
+    </script>
+    <script src="js/loader.js" defer></script>
+</head>
+<body data-page="reel">
+    <div id="loader" class="loader" aria-hidden="true">
+        <picture>
+            <source type="image/webp" srcset="images/Home/magu.webp">
+            <img class="loader-mark" src="images/Home/magu.png" alt="" width="300" height="155">
+        </picture>
+    </div>
+
+    <div id="navbar"></div>
+
+    <section class="page-hero page-hero--compact" id="main">
+        <span class="hero-label" data-i18n="reel.label">Storyboard</span>
+        <h1 data-i18n="reel.h1">Storyboard Reel</h1>
+        <p data-i18n="reel.lead">Storyboard boards and works in progress</p>
+    </section>
+
+    <section class="section--bottom reel-section">
+        <div class="wrap--wide">
+            <a href="storyboard.html" class="reel-back"><span aria-hidden="true">&larr;</span> <span data-i18n="reel.back">Back to Storyboard</span></a>
+
+            <div class="reel-stories" id="reel-stories"></div>
+
+            <noscript>
+                <p>Entre Mesas and The Pet Ordeal are shown frame by frame with JavaScript.</p>
+            </noscript>
+        </div>
+    </section>
+    <div id="footer"></div>
+
+    <script src="js/reel-data.js" defer></script>
+    <script src="js/i18n.js" defer></script>
+    <script src="js/components.js" defer></script>
+    <script src="js/ui.js" defer></script>
+    <script src="js/reel.js" defer></script>
+</body>
+</html>
