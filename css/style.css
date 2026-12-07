@@ -1690,20 +1690,6 @@ html[data-freeze].is-loading .loader-mark {
 }
 .reel-back:hover { color: var(--blue-dark); }
 
-/* Teaser collage at the top of the reel page */
-.reel-teaser {
-    max-width: 1100px;
-    margin: 0 auto 8px;
-}
-.reel-teaser img {
-    display: block;
-    width: 100%;
-    height: auto;
-    border-radius: var(--radius);
-    border: 1px solid var(--line);
-    box-shadow: var(--shadow);
-}
-
 /* Story blocks, stacked one under the other (reference layout):
    centred title, large frame with a chevron on each side, thumbnail strip below. */
 .story {
@@ -1835,5 +1821,4 @@ html[data-freeze].is-loading .loader-mark {
     .story-arrow svg { width: 26px; height: 26px; }
     .story-thumb { width: 84px; }
     .story-thumbs { margin-top: 12px; }
-    .reel-teaser img { border-radius: var(--radius-sm); }
 }
