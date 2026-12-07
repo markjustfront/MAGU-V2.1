@@ -1,185 +1,234 @@
-/* Storyboard Reel viewer. Reads window.MAGU_REEL (js/reel-data.js).
-   One button per set, prev/next buttons, ← → keys, swipe, clickable thumbnails,
-   preloads neighbours. The set is kept in the page address (#entre-mesas). */
+/* Storyboard Reel page. Reads window.MAGU_REEL (js/reel-data.js).
+
+   Layout (after the reference portfolio): the stories are stacked one under the
+   other on one scrolling page. Each story is a block with its title centred above
+   a large frame, a chevron arrow on each side of the frame, and a horizontal strip
+   of thumbnails underneath. There is no lightbox: clicking the large frame does
+   nothing, like the reference.
+
+   Controls per story: side arrows, swipe, clickable thumbnails, and the ← → keys
+   (they act on the story that was used last, or the one in the middle of the screen).
+   Thumbnails load lazily; only the current frame and its neighbours are loaded. */
 (function () {
     const data = window.MAGU_REEL || {};
-
-    /* Turn a set description into the list of frames, in numeric order. */
-    function pad(n) { return String(n).padStart(3, "0"); }
-    function buildFrames(set) {
-        const ext = set.ext || "webp";
-        const out = [];
-        for (let n = 1; n <= set.count; n++) {
-            out.push({
-                src: set.folder + "/frame-" + pad(n) + "." + ext,
-                thumb: set.thumbs === false ? "" : set.folder + "/thumb-" + pad(n) + ".webp"
-            });
-        }
-        return out;
-    }
     const sets = (Array.isArray(data.sets) ? data.sets : []).filter((s) => s && s.folder && s.count > 0);
-    const root = document.getElementById("reel");
+    const root = document.getElementById("reel-stories");
     if (!root || !sets.length) return;
-
-    let current = sets[0];
-    let frames = buildFrames(current);
-
-    const img = document.getElementById("reel-image");
-    const stage = document.getElementById("reel-stage");
-    const counter = document.getElementById("reel-counter");
-    const prevBtn = document.getElementById("reel-prev");
-    const nextBtn = document.getElementById("reel-next");
-    const thumbsList = document.getElementById("reel-thumbs");
-    const tabsBox = document.getElementById("reel-sets");
-
-    let index = 0;
-    let thumbBtns = [];
-    const tabBtns = [];
-    const preloaded = new Set();
 
     function t(key, fallback) {
         const v = window.MAGU && MAGU.t ? MAGU.t(key) : "";
         return v || fallback;
     }
+    const pad = (n) => String(n).padStart(3, "0");
 
-    function frameAlt(i) {
-        return t("reel.frameAlt", "{title}, frame {n} of {total}")
-            .replace("{title}", current.title)
-            .replace("{n}", String(i + 1))
-            .replace("{total}", String(frames.length));
-    }
+    const CHEVRON_L = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-8 7 8 7"/></svg>';
+    const CHEVRON_R = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l8 7-8 7"/></svg>';
 
-    function preload(i) {
-        const n = (i + frames.length) % frames.length;
-        const src = frames[n].src;
-        if (preloaded.has(src)) return;
-        preloaded.add(src);
-        const probe = new Image();
-        probe.src = src;
-    }
+    const stories = [];
+    let active = null;
 
-    function buildThumbs() {
-        frames.forEach((f, i) => {
+    function createStory(set) {
+        const ext = set.ext || "webp";
+        const total = set.count;
+        const frameSrc = (n) => set.folder + "/frame-" + pad(n) + "." + ext;
+        const thumbSrc = (n) => set.folder + "/thumb-" + pad(n) + ".webp";
+
+        const section = document.createElement("section");
+        section.className = "story";
+        section.id = set.id;
+
+        const title = document.createElement("h2");
+        title.className = "story-title";
+        title.id = set.id + "-title";
+        title.textContent = set.title;
+        section.setAttribute("aria-labelledby", title.id);
+
+        const viewer = document.createElement("div");
+        viewer.className = "story-viewer";
+        viewer.setAttribute("role", "group");
+        viewer.setAttribute("aria-roledescription", "carousel");
+
+        const prev = document.createElement("button");
+        prev.type = "button";
+        prev.className = "story-arrow story-arrow--prev";
+        prev.innerHTML = CHEVRON_L;
+
+        const next = document.createElement("button");
+        next.type = "button";
+        next.className = "story-arrow story-arrow--next";
+        next.innerHTML = CHEVRON_R;
+
+        const stage = document.createElement("div");
+        stage.className = "story-stage";
+        const img = document.createElement("img");
+        img.width = 1024;
+        img.height = 791;
+        img.decoding = "async";
+        img.draggable = false;
+        img.loading = "lazy";
+        stage.appendChild(img);
+
+        viewer.append(prev, stage, next);
+
+        const counter = document.createElement("p");
+        counter.className = "story-counter";
+        counter.setAttribute("role", "status");
+        counter.setAttribute("aria-live", "polite");
+        counter.setAttribute("aria-atomic", "true");
+
+        const thumbsNav = document.createElement("nav");
+        thumbsNav.className = "story-thumbs";
+        const list = document.createElement("ol");
+        list.className = "story-thumb-list";
+        thumbsNav.appendChild(list);
+
+        section.append(title, viewer, counter, thumbsNav);
+        root.appendChild(section);
+
+        let index = 0;
+        const thumbBtns = [];
+        const preloaded = new Set();
+
+        for (let n = 1; n <= total; n++) {
             const li = document.createElement("li");
             const btn = document.createElement("button");
             btn.type = "button";
-            btn.className = "reel-thumb";
-            btn.dataset.index = String(i);
+            btn.className = "story-thumb";
             const th = document.createElement("img");
-            th.src = f.thumb || f.src;
             th.alt = "";
             th.width = 296;
             th.height = 229;
             th.loading = "lazy";
             th.decoding = "async";
             th.draggable = false;
+            th.dataset.src = set.thumbs === false ? frameSrc(n) : thumbSrc(n);
             btn.appendChild(th);
-            btn.addEventListener("click", () => go(i));
+            btn.addEventListener("click", () => { setActive(story); go(n - 1); });
             li.appendChild(btn);
-            thumbsList.appendChild(li);
+            list.appendChild(li);
             thumbBtns.push(btn);
-        });
-    }
+        }
 
-    function labels() {
-        if (tabsBox) tabsBox.setAttribute("aria-label", t("reel.sets", "Choose a storyboard"));
-        prevBtn.setAttribute("aria-label", t("reel.prev", "Previous frame"));
-        nextBtn.setAttribute("aria-label", t("reel.next", "Next frame"));
-        thumbBtns.forEach((btn, i) => {
-            btn.setAttribute("aria-label", t("reel.goto", "Go to frame {n}").replace("{n}", i + 1));
-        });
-        if (img) img.alt = frameAlt(index);
-        const stageLabel = t("reel.viewer", "Storyboard reel viewer");
-        const viewer = root.querySelector(".reel-viewer");
-        if (viewer) viewer.setAttribute("aria-label", stageLabel + ": " + current.title);
-    }
+        /* Load thumbnail images only when the strip is near the screen. */
+        if ("IntersectionObserver" in window) {
+            const io = new IntersectionObserver((entries) => {
+                if (!entries.some((e) => e.isIntersecting)) return;
+                list.querySelectorAll("img[data-src]").forEach((im) => {
+                    im.src = im.dataset.src;
+                    delete im.dataset.src;
+                });
+                io.disconnect();
+            }, { rootMargin: "150px 0px" });
+            io.observe(list);
+        } else {
+            list.querySelectorAll("img[data-src]").forEach((im) => { im.src = im.dataset.src; });
+        }
 
-    function show() {
-        const f = frames[index];
-        img.src = f.src;
-        img.alt = frameAlt(index);
-        counter.textContent = (index + 1) + " / " + frames.length;
-        thumbBtns.forEach((btn, i) => {
-            const active = i === index;
-            btn.classList.toggle("is-active", active);
-            if (active) btn.setAttribute("aria-current", "true");
-            else btn.removeAttribute("aria-current");
-        });
-        scrollThumbIntoView(thumbBtns[index]);
-        preload(index + 1);
-        preload(index - 1);
-    }
+        function frameAlt(i) {
+            return t("reel.frameAlt", "{title}, frame {n} of {total}")
+                .replace("{title}", set.title)
+                .replace("{n}", String(i + 1))
+                .replace("{total}", String(total));
+        }
 
-    /* Scroll only the thumbnail column, never the page. */
-    function scrollThumbIntoView(btn) {
-        const box = thumbsList.parentElement;
-        if (!btn || !box) return;
-        if (box.scrollHeight > box.clientHeight + 1) {
-            const top = btn.offsetTop - box.offsetTop;
-            if (top < box.scrollTop) box.scrollTop = top - 8;
-            else if (top + btn.offsetHeight > box.scrollTop + box.clientHeight) {
-                box.scrollTop = top + btn.offsetHeight - box.clientHeight + 8;
+        function preload(i) {
+            const n = ((i % total) + total) % total + 1;
+            const src = frameSrc(n);
+            if (preloaded.has(src)) return;
+            preloaded.add(src);
+            const probe = new Image();
+            probe.src = src;
+        }
+
+        function scrollThumbIntoView(btn) {
+            if (!btn) return;
+            if (list.scrollWidth > list.clientWidth + 1) {
+                const left = btn.offsetLeft - list.offsetLeft;
+                const target = left - (list.clientWidth - btn.offsetWidth) / 2;
+                list.scrollTo({ left: Math.max(0, target), behavior: "smooth" });
             }
         }
-        if (box.scrollWidth > box.clientWidth + 1) {
-            const left = btn.offsetLeft - box.offsetLeft;
-            if (left < box.scrollLeft) box.scrollLeft = left - 8;
-            else if (left + btn.offsetWidth > box.scrollLeft + box.clientWidth) {
-                box.scrollLeft = left + btn.offsetWidth - box.clientWidth + 8;
-            }
+
+        function show() {
+            img.src = frameSrc(index + 1);
+            img.alt = frameAlt(index);
+            counter.textContent = (index + 1) + " / " + total;
+            thumbBtns.forEach((btn, i) => {
+                const on = i === index;
+                btn.classList.toggle("is-active", on);
+                if (on) btn.setAttribute("aria-current", "true");
+                else btn.removeAttribute("aria-current");
+            });
+            scrollThumbIntoView(thumbBtns[index]);
+            preload(index + 1);
+            preload(index - 1);
         }
-    }
 
-    function go(i) {
-        index = (i + frames.length) % frames.length;
-        show();
-    }
+        function go(i) {
+            index = ((i % total) + total) % total;
+            show();
+        }
 
-    function selectSet(set, opts) {
-        current = set;
-        frames = buildFrames(set);
-        preloaded.clear();
-        thumbsList.textContent = "";
-        thumbBtns = [];
-        thumbsList.parentElement.scrollTop = 0;
-        thumbsList.parentElement.scrollLeft = 0;
-        tabBtns.forEach((b) => {
-            const on = b.dataset.set === set.id;
-            b.classList.toggle("is-active", on);
-            b.setAttribute("aria-pressed", on ? "true" : "false");
-        });
-        buildThumbs();
-        index = 0;
+        function labels() {
+            prev.setAttribute("aria-label", t("reel.prev", "Previous frame") + ": " + set.title);
+            next.setAttribute("aria-label", t("reel.next", "Next frame") + ": " + set.title);
+            viewer.setAttribute("aria-label", t("reel.viewer", "Storyboard reel viewer") + ": " + set.title);
+            thumbsNav.setAttribute("aria-label", t("reel.thumbs", "Reel frames") + ": " + set.title);
+            thumbBtns.forEach((btn, i) => {
+                btn.setAttribute("aria-label", t("reel.goto", "Go to frame {n}").replace("{n}", i + 1));
+            });
+            img.alt = frameAlt(index);
+        }
+
+        prev.addEventListener("click", () => { setActive(story); go(index - 1); });
+        next.addEventListener("click", () => { setActive(story); go(index + 1); });
+
+        /* Swipe on touch (horizontal, mostly). Vertical scrolling stays native. */
+        let sx = 0, sy = 0, tracking = false;
+        stage.addEventListener("touchstart", (e) => {
+            if (e.touches.length !== 1) { tracking = false; return; }
+            tracking = true;
+            sx = e.touches[0].clientX;
+            sy = e.touches[0].clientY;
+        }, { passive: true });
+        stage.addEventListener("touchend", (e) => {
+            if (!tracking) return;
+            tracking = false;
+            const p = e.changedTouches[0];
+            const dx = p.clientX - sx;
+            const dy = p.clientY - sy;
+            if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+                setActive(story);
+                go(index + (dx < 0 ? 1 : -1));
+            }
+        }, { passive: true });
+
+        const story = { set, section, go, labels, getIndex: () => index };
+        section.addEventListener("pointerdown", () => setActive(story));
+        section.addEventListener("focusin", () => setActive(story));
         labels();
         show();
-        if (opts && opts.updateHash && history.replaceState) {
-            history.replaceState(null, "", "#" + set.id);
-        }
+        return story;
     }
 
-    function buildTabs() {
-        if (!tabsBox) return;
-        sets.forEach((set) => {
-            const b = document.createElement("button");
-            b.type = "button";
-            b.className = "reel-tab";
-            b.dataset.set = set.id;
-            b.textContent = set.title;
-            b.addEventListener("click", () => {
-                if (set !== current) selectSet(set, { updateHash: true });
-            });
-            tabsBox.appendChild(b);
-            tabBtns.push(b);
+    function setActive(story) {
+        active = story;
+    }
+
+    /* The story in the middle of the screen, used when nothing was clicked yet. */
+    function storyInView() {
+        const mid = window.innerHeight / 2;
+        let best = null, bestDist = Infinity;
+        stories.forEach((s) => {
+            const r = s.section.getBoundingClientRect();
+            if (r.bottom < 0 || r.top > window.innerHeight) return;
+            const d = Math.abs((r.top + r.bottom) / 2 - mid);
+            if (d < bestDist) { bestDist = d; best = s; }
         });
+        return best;
     }
 
-    function setFromHash() {
-        const id = decodeURIComponent((location.hash || "").replace(/^#/, ""));
-        return sets.find((s) => s.id === id) || null;
-    }
-
-    prevBtn.addEventListener("click", () => go(index - 1));
-    nextBtn.addEventListener("click", () => go(index + 1));
+    sets.forEach((set) => stories.push(createStory(set)));
 
     document.addEventListener("keydown", (e) => {
         if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
@@ -188,35 +237,21 @@
         if (el && el.closest && el.closest("input, textarea, select, [contenteditable]")) return;
         const menu = document.getElementById("navMenu");
         if (menu && menu.classList.contains("is-open")) return;
+        const story = active || storyInView();
+        if (!story) return;
         e.preventDefault();
-        go(index + (e.key === "ArrowRight" ? 1 : -1));
+        story.go(story.getIndex() + (e.key === "ArrowRight" ? 1 : -1));
     });
 
-    /* Swipe on touch (horizontal, mostly). Vertical scrolling stays native. */
-    let sx = 0, sy = 0, tracking = false;
-    stage.addEventListener("touchstart", (e) => {
-        if (e.touches.length !== 1) { tracking = false; return; }
-        tracking = true;
-        sx = e.touches[0].clientX;
-        sy = e.touches[0].clientY;
-    }, { passive: true });
-    stage.addEventListener("touchend", (e) => {
-        if (!tracking) return;
-        tracking = false;
-        const t0 = e.changedTouches[0];
-        const dx = t0.clientX - sx;
-        const dy = t0.clientY - sy;
-        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) go(index + (dx < 0 ? 1 : -1));
-    }, { passive: true });
+    /* Deep link: storyboard-reel.html#the-pet-ordeal scrolls to that story. */
+    function scrollToHash() {
+        const id = decodeURIComponent((location.hash || "").replace(/^#/, ""));
+        const s = stories.find((x) => x.set.id === id);
+        if (s) s.section.scrollIntoView({ block: "start" });
+    }
+    if (location.hash) window.addEventListener("load", () => setTimeout(scrollToHash, 50));
+    window.addEventListener("hashchange", scrollToHash);
 
-    buildTabs();
-    selectSet(setFromHash() || sets[0]);
-    window.addEventListener("hashchange", () => {
-        const s = setFromHash();
-        if (s && s !== current) selectSet(s);
-    });
-
-    /* Keep translated labels in sync when the language switch changes
-       (js/i18n.js sets data-lang on <html> every time it applies a language). */
-    new MutationObserver(labels).observe(document.documentElement, { attributes: true, attributeFilter: ["data-lang"] });
+    new MutationObserver(() => stories.forEach((s) => s.labels()))
+        .observe(document.documentElement, { attributes: true, attributeFilter: ["data-lang"] });
 })();

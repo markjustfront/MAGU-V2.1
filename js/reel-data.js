@@ -1,7 +1,8 @@
 /* Storyboard Reel: the sets of frames shown in the viewer.
 
-   The page shows one button per set (for example "Entre Mesas" and
-   "The Pet Ordeal"). Each set is a numbered sequence of images in its own folder.
+   Each set is one story block on the page (for example "Entre Mesas" and
+   "The Pet Ordeal"), stacked one under the other in this order. Each set is a
+   numbered sequence of images in its own folder.
 
    HOW TO UPDATE A SET (no other file needs to change):
    1. Put the images in the set's folder, named frame-001.webp, frame-002.webp, ...
@@ -12,8 +13,8 @@
    3. To add another set, copy one entry below and change id, title, folder and count.
 
    Fields of a set:
-     id      short name used in the page address (storyboard-reel.html#entre-mesas)
-     title   name shown on the button and used in the image descriptions
+     id      short name used in the page address (storyboard-reel.html#entre-mesas) and as the block id
+     title   name shown above the story and used in the image descriptions
      folder  folder that holds the images
      count   number of frames
      ext     file extension of the full-size images (default "webp")
