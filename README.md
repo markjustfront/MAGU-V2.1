@@ -33,7 +33,7 @@ The website highlights animation projects, storytelling work, storyboards, conce
 - Storyboard portfolio
 - Visual storytelling projects
 - Sequential art showcase
-- Storyboard Reel page (`storyboard-reel.html`): frame-by-frame viewer with prev/next buttons, ← → keys, swipe and thumbnails. To update it, drop images in `images/Storyboard/reel/` and edit the list at the top of `js/reel-data.js`
+- Storyboard Reel page (`storyboard-reel.html`): frame-by-frame viewer with prev/next buttons, ← → keys, swipe and thumbnails. It has one button per storyboard (Entre Mesas, The Pet Ordeal). To update a set, replace the numbered images (`frame-001.webp`, `thumb-001.webp`, ...) in its folder under `images/Storyboard/reel/` and edit the frame count in `js/reel-data.js`
 
 ### Art Portfolio
 - Character design
