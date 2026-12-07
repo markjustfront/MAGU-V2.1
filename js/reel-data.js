@@ -23,7 +23,7 @@
    The counter ("3 / 153") and the thumbnails are generated from the set. */
 window.MAGU_REEL = {
   sets: [
-    { id: "entre-mesas",    title: "Entre Mesas",    folder: "images/Storyboard/reel/entre-mesas",    count: 153, ext: "webp", thumbs: true },
-    { id: "the-pet-ordeal", title: "The Pet Ordeal", folder: "images/Storyboard/reel/the-pet-ordeal", count: 167, ext: "webp", thumbs: true }
+    { id: "the-pet-ordeal", title: "The Pet Ordeal", folder: "images/Storyboard/reel/the-pet-ordeal", count: 167, ext: "webp", thumbs: true },
+    { id: "entre-mesas",    title: "Entre Mesas",    folder: "images/Storyboard/reel/entre-mesas",    count: 153, ext: "webp", thumbs: true }
   ]
 };

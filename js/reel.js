@@ -8,7 +8,14 @@
 
    Controls per story: side arrows, swipe, clickable thumbnails, and the ← → keys
    (they act on the story that was used last, or the one in the middle of the screen).
-   Thumbnails load lazily; only the current frame and its neighbours are loaded. */
+   Thumbnails load lazily; only the current frame and its neighbours are loaded.
+
+   Fullscreen: a fullscreen button in the corner of the frame, or a click/tap on
+   the frame, opens the current frame fullscreen (Fullscreen API; a fixed overlay
+   is used where the API is not available, e.g. iPhone Safari). In fullscreen you
+   can keep moving through the frames with the arrows, the ← → keys or a swipe.
+   It uses the same frame index as the regular viewer, so the regular view shows
+   the last frame seen when fullscreen is closed. */
 (function () {
     const data = window.MAGU_REEL || {};
     const sets = (Array.isArray(data.sets) ? data.sets : []).filter((s) => s && s.folder && s.count > 0);
@@ -67,6 +74,12 @@
         img.draggable = false;
         img.loading = "lazy";
         stage.appendChild(img);
+
+        const fsBtn = document.createElement("button");
+        fsBtn.type = "button";
+        fsBtn.className = "story-fs-btn";
+        fsBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+        stage.appendChild(fsBtn);
 
         viewer.append(prev, stage, next);
 
@@ -178,6 +191,8 @@
                 btn.setAttribute("aria-label", t("reel.goto", "Go to frame {n}").replace("{n}", i + 1));
             });
             img.alt = frameAlt(index);
+            fsBtn.setAttribute("aria-label", t("reel.fullscreen", "View fullscreen") + ": " + set.title);
+            fsBtn.title = t("reel.fullscreen", "View fullscreen");
         }
 
         prev.addEventListener("click", () => { setActive(story); go(index - 1); });
@@ -203,7 +218,15 @@
             }
         }, { passive: true });
 
-        const story = { set, section, go, labels, getIndex: () => index };
+        const story = {
+            set, section, go, labels, stage, img, fsBtn,
+            getIndex: () => index,
+            total,
+            frameSrc,
+            frameAlt
+        };
+        fsBtn.addEventListener("click", (e) => { e.stopPropagation(); setActive(story); openFullscreen(story); });
+        img.addEventListener("click", () => { setActive(story); openFullscreen(story); });
         section.addEventListener("pointerdown", () => setActive(story));
         section.addEventListener("focusin", () => setActive(story));
         labels();
@@ -230,6 +253,132 @@
 
     sets.forEach((set) => stories.push(createStory(set)));
 
+
+    /* ---------- Fullscreen viewer (shared by all stories) ---------- */
+    const fs = document.createElement("div");
+    fs.className = "reel-fs";
+    fs.hidden = true;
+    fs.setAttribute("role", "dialog");
+    fs.setAttribute("aria-modal", "true");
+    fs.innerHTML =
+        '<button type="button" class="reel-fs-close"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+        '<button type="button" class="reel-fs-arrow reel-fs-arrow--prev">' + CHEVRON_L + '</button>' +
+        '<div class="reel-fs-stage"><img alt="" decoding="async" draggable="false"></div>' +
+        '<button type="button" class="reel-fs-arrow reel-fs-arrow--next">' + CHEVRON_R + '</button>' +
+        '<p class="reel-fs-counter" role="status" aria-live="polite" aria-atomic="true"></p>';
+    document.body.appendChild(fs);
+
+    const fsImg = fs.querySelector(".reel-fs-stage img");
+    const fsStage = fs.querySelector(".reel-fs-stage");
+    const fsClose = fs.querySelector(".reel-fs-close");
+    const fsPrev = fs.querySelector(".reel-fs-arrow--prev");
+    const fsNext = fs.querySelector(".reel-fs-arrow--next");
+    const fsCounter = fs.querySelector(".reel-fs-counter");
+    let fsStory = null;
+    let fsReturnFocus = null;
+    const fsPreloaded = new Set();
+
+    function fsLabels() {
+        fsClose.setAttribute("aria-label", t("reel.closeFullscreen", "Close fullscreen"));
+        fsPrev.setAttribute("aria-label", t("reel.prev", "Previous frame"));
+        fsNext.setAttribute("aria-label", t("reel.next", "Next frame"));
+        fs.setAttribute("aria-label", t("reel.fullscreenViewer", "Fullscreen storyboard viewer"));
+    }
+
+    function fsRender() {
+        if (!fsStory) return;
+        const i = fsStory.getIndex();
+        fsImg.src = fsStory.frameSrc(i + 1);
+        fsImg.alt = fsStory.frameAlt(i);
+        fsCounter.textContent = (i + 1) + " / " + fsStory.total;
+        [i + 1, i - 1].forEach((n) => {
+            const k = ((n % fsStory.total) + fsStory.total) % fsStory.total + 1;
+            const src = fsStory.frameSrc(k);
+            if (fsPreloaded.has(src)) return;
+            fsPreloaded.add(src);
+            const probe = new Image();
+            probe.src = src;
+        });
+    }
+
+    function fsStep(d) {
+        if (!fsStory) return;
+        fsStory.go(fsStory.getIndex() + d);
+        fsRender();
+    }
+
+    function openFullscreen(story) {
+        fsStory = story;
+        fsReturnFocus = document.activeElement;
+        fsPreloaded.clear();
+        fsLabels();
+        fsRender();
+        fs.hidden = false;
+        document.documentElement.classList.add("reel-fs-open");
+        const req = fs.requestFullscreen || fs.webkitRequestFullscreen;
+        if (req) {
+            try {
+                const r = req.call(fs);
+                if (r && r.catch) r.catch(() => {});
+            } catch (e) { /* overlay fallback */ }
+        }
+        fsClose.focus({ preventScroll: true });
+    }
+
+    function closeFullscreen(fromEvent) {
+        if (fs.hidden) return;
+        fs.hidden = true;
+        document.documentElement.classList.remove("reel-fs-open");
+        const cur = document.fullscreenElement || document.webkitFullscreenElement;
+        if (!fromEvent && cur && (document.exitFullscreen || document.webkitExitFullscreen)) {
+            try {
+                const r = (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+                if (r && r.catch) r.catch(() => {});
+            } catch (e) { /* ignore */ }
+        }
+        if (fsReturnFocus && fsReturnFocus.focus) fsReturnFocus.focus({ preventScroll: true });
+        fsStory = null;
+    }
+
+    fsClose.addEventListener("click", () => closeFullscreen(false));
+    fsPrev.addEventListener("click", () => fsStep(-1));
+    fsNext.addEventListener("click", () => fsStep(1));
+
+    /* Leaving native fullscreen (Esc, browser UI) closes the overlay too. */
+    function onFsChange() {
+        const cur = document.fullscreenElement || document.webkitFullscreenElement;
+        if (!cur && !fs.hidden) closeFullscreen(true);
+    }
+    document.addEventListener("fullscreenchange", onFsChange);
+    document.addEventListener("webkitfullscreenchange", onFsChange);
+
+    /* Swipe inside fullscreen. */
+    let fx = 0, fy = 0, ftrack = false;
+    fsStage.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1) { ftrack = false; return; }
+        ftrack = true;
+        fx = e.touches[0].clientX;
+        fy = e.touches[0].clientY;
+    }, { passive: true });
+    fsStage.addEventListener("touchend", (e) => {
+        if (!ftrack) return;
+        ftrack = false;
+        const p = e.changedTouches[0];
+        const dx = p.clientX - fx;
+        const dy = p.clientY - fy;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) fsStep(dx < 0 ? 1 : -1);
+    }, { passive: true });
+
+    document.addEventListener("keydown", (e) => {
+        if (fs.hidden) return;
+        if (e.key === "Escape") { e.preventDefault(); closeFullscreen(false); return; }
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            fsStep(e.key === "ArrowRight" ? 1 : -1);
+        }
+    }, true);
+
     document.addEventListener("keydown", (e) => {
         if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
         if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -252,6 +401,6 @@
     if (location.hash) window.addEventListener("load", () => setTimeout(scrollToHash, 50));
     window.addEventListener("hashchange", scrollToHash);
 
-    new MutationObserver(() => stories.forEach((s) => s.labels()))
+    new MutationObserver(() => { stories.forEach((s) => s.labels()); fsLabels(); })
         .observe(document.documentElement, { attributes: true, attributeFilter: ["data-lang"] });
 })();
