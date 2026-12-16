@@ -65,11 +65,20 @@
         next.className = "story-arrow story-arrow--next";
         next.innerHTML = CHEVRON_R;
 
+        const frameW = set.width || 1024;
+        const frameH = set.height || 791;
+        const thumbW = set.thumbWidth || 296;
+        const thumbH = set.thumbHeight || 229;
+
         const stage = document.createElement("div");
         stage.className = "story-stage";
+        if (set.width && set.height) {
+            stage.style.setProperty("--stage-w", String(frameW));
+            stage.style.setProperty("--stage-h-ratio", String(frameH));
+        }
         const img = document.createElement("img");
-        img.width = 1024;
-        img.height = 791;
+        img.width = frameW;
+        img.height = frameH;
         img.decoding = "async";
         img.draggable = false;
         img.loading = "lazy";
@@ -109,8 +118,11 @@
             btn.className = "story-thumb";
             const th = document.createElement("img");
             th.alt = "";
-            th.width = 296;
-            th.height = 229;
+            th.width = thumbW;
+            th.height = thumbH;
+            if (set.thumbWidth && set.thumbHeight) {
+                th.style.aspectRatio = thumbW + " / " + thumbH;
+            }
             th.loading = "lazy";
             th.decoding = "async";
             th.draggable = false;

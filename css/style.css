@@ -1716,8 +1716,8 @@ html[data-freeze].is-loading .loader-mark {
    like the reference. */
 .story-stage {
     --stage-h: min(64vh, 680px);
-    aspect-ratio: 1024 / 791;
-    width: min(100%, calc(var(--stage-h) * 1024 / 791));
+    aspect-ratio: var(--stage-w, 1024) / var(--stage-h-ratio, 791);
+    width: min(100%, calc(var(--stage-h) * var(--stage-w, 1024) / var(--stage-h-ratio, 791)));
     margin-inline: auto;
     display: flex;
     align-items: center;
