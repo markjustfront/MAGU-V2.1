@@ -24,6 +24,7 @@
 window.MAGU_REEL = {
   sets: [
     { id: "the-pet-ordeal", title: "The Pet Ordeal", folder: "images/Storyboard/reel/the-pet-ordeal", count: 167, ext: "webp", thumbs: true },
-    { id: "entre-mesas",    title: "Entre Mesas",    folder: "images/Storyboard/reel/entre-mesas",    count: 153, ext: "webp", thumbs: true }
+    { id: "entre-mesas",    title: "Entre Mesas",    folder: "images/Storyboard/reel/entre-mesas",    count: 153, ext: "webp", thumbs: true },
+    { id: "aa-meeting",     title: "AA Meeting",     folder: "images/Storyboard/reel/aa-meeting",     count: 94,  ext: "webp", thumbs: true, width: 1280, height: 767, thumbWidth: 320, thumbHeight: 192 }
   ]
 };
